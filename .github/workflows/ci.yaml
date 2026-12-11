@@ -14,7 +14,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     # Run this job 2 times in parallel, once per service.
     strategy:
       fail-fast: false
@@ -75,4 +74,23 @@ jobs:
         env:
           IMAGE_TAG: ${{ matrix.image_tag }}-${{ github.sha }}
         run: docker push "$IMAGE_REPO:$IMAGE_TAG"
-        
+  notify:
+    needs: build        # replace with your job name(s)
+    if: ${{ always() && github.event_name == 'push' }}        # send even if the build fails
+    runs-on: ubuntu-latest
+    steps:
+      - uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          to: ${{ secrets.MAIL_TO }}
+          from: GitHub Actions <${{ secrets.MAIL_USERNAME }}>
+          subject: "CI ${{ needs.build.result }}: ${{ github.repository }}"
+          body: |
+            Result: ${{ needs.build.result }}
+            Branch: ${{ github.ref_name }}
+            By: ${{ github.actor }}
+            Logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

@@ -4,9 +4,12 @@ RUN python -m venv $VIRTUAL_ENV
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 WORKDIR /app
 COPY requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
+COPY constraints.txt ./constraints.txt
+RUN pip install --no-cache-dir --upgrade -c constraints.txt pip setuptools wheel jaraco.context
+RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt
 
 FROM python:3.11-slim AS runtime
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 ENV VIRTUAL_ENV=/opt/venv
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 ENV PYTHONDONTWRITEBYTECODE=1
