@@ -16,6 +16,10 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 WORKDIR /app
 RUN groupadd --system app && useradd --system --gid app --create-home app
+COPY constraints.txt /tmp/constraints.txt
+RUN /usr/local/bin/python -m pip install --no-cache-dir --upgrade \
+      -c /tmp/constraints.txt pip setuptools wheel jaraco.context \
+    && rm /tmp/constraints.txt
 COPY --from=dependencies /opt/venv /opt/venv
 COPY --chown=app:app app ./app
 COPY --chown=app:app ui ./ui
