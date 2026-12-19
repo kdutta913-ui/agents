@@ -55,3 +55,11 @@ tenvv
 
 # Logs
 *.log
+
+# Terraform working files and local state
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
